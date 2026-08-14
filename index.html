@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>ਬੋਲ - Punjabi Text-to-Speech (Gurmukhi TTS)</title>
+  <meta name="description" content="Minimalist, fast Punjabi (Gurmukhi) Text-to-Speech converter using Google Cloud TTS. Convert long Punjabi text into high quality MP3 audio with voice and speed controls.">
+  <meta property="og:title" content="ਬੋਲ - Punjabi Text-to-Speech">
+  <meta property="og:description" content="Convert Punjabi Gurmukhi text into natural spoken speech using Google Cloud TTS.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="logo-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>ਬੋਲ <span class="brand-sub">Punjabi TTS</span></h1>
+          <p class="brand-tagline">ਪੰਜਾਬੀ ਗੁਰਮੁਖੀ ਟੈਕਸਟ ਤੋਂ ਆਵਾਜ਼ (Speech Converter)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="apiKeyStatusBadge" class="api-status-badge unconfigured" title="API Key status">
+          <span class="status-dot"></span>
+          <span class="status-text">No API Key</span>
+        </div>
+        <button id="openSettingsBtn" class="btn btn-secondary btn-sm" title="Configure Google Cloud API Key">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>API Key Settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="main-layout">
+      <!-- Left Panel: Text Input & Voice Controls -->
+      <section class="input-panel card">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2>ਪੰਜਾਬੀ ਲਿਖਤ (Gurmukhi Text)</h2>
+            <span class="badge-sub">Paste or type Punjabi text</span>
+          </div>
+          <div class="presets-dropdown-wrap">
+            <select id="sampleTextSelect" class="form-select-sm" title="Load sample text">
+              <option value="">-- ਨਮੂਨਾ ਟੈਕਸਟ (Sample Texts) --</option>
+              <option value="greeting">ਜੀ ਆਇਆਂ ਨੂੰ (Welcome Greeting)</option>
+              <option value="story">ਕਹਾਣੀ (Short Folk Tale)</option>
+              <option value="news">ਖ਼ਬਰਾਂ (News Announcement)</option>
+              <option value="long">ਲੰਮਾ ਲੇਖ (Long Article with Multiple Parts)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="editor-wrapper">
+          <textarea 
+            id="punjabiTextInput" 
+            class="punjabi-editor" 
+            placeholder="ਇੱਥੇ ਪੰਜਾਬੀ ਗੁਰਮੁਖੀ ਟੈਕਸਟ ਪੇਸਟ ਕਰੋ ਜਾਂ ਲਿਖੋ... (Paste your Punjabi text here)"
+            rows="8"
+            spellcheck="false"
+          ></textarea>
+
+          <div class="editor-toolbar">
+            <div class="text-stats">
+              <span class="stat-item"><strong id="charCount">0</strong> ਅੱਖਰ (Chars)</span>
+              <span class="stat-separator">•</span>
+              <span class="stat-item"><strong id="wordCount">0</strong> ਸ਼ਬਦ (Words)</span>
+              <span class="stat-separator">•</span>
+              <span class="stat-item"><strong id="chunkCount">0</strong> ਭਾਗ (Parts)</span>
+              <span class="stat-separator">•</span>
+              <span class="stat-item cost-stat" title="Google Cloud TTS estimated cost">Est. Cost: <strong id="costEstimate">$0.0000</strong></span>
+            </div>
+            <div class="editor-quick-actions">
+              <button id="pasteBtn" class="btn btn-ghost btn-xs" title="Paste from clipboard">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                </svg>
+                Paste
+              </button>
+              <button id="clearBtn" class="btn btn-ghost btn-xs" title="Clear text">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                Clear
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Voice & Audio Configuration -->
+        <div class="voice-settings-card">
+          <div class="card-subtitle">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+            <span>ਆਵਾਜ਼ ਸੈਟਿੰਗਜ਼ (Voice & Speech Settings)</span>
+          </div>
+
+          <div class="settings-grid">
+            <!-- Voice Model Selection -->
+            <div class="setting-control">
+              <label for="voiceSelect" class="form-label">
+                ਪੰਜਾਬੀ ਆਵਾਜ਼ (Voice Model)
+                <span class="helper-tag">pa-IN</span>
+              </label>
+              <select id="voiceSelect" class="form-select">
+                <optgroup label="Neural2 (ਕੁਦਰਤੀ ਆਵਾਜ਼ - Natural AI)">
+                  <option value="pa-IN-Neural2-A" data-gender="FEMALE">pa-IN-Neural2-A (ਮਹਿਲਾ / Female)</option>
+                  <option value="pa-IN-Neural2-B" data-gender="MALE">pa-IN-Neural2-B (ਪੁਰਸ਼ / Male)</option>
+                  <option value="pa-IN-Neural2-C" data-gender="FEMALE">pa-IN-Neural2-C (ਮਹਿਲਾ / Female)</option>
+                  <option value="pa-IN-Neural2-D" data-gender="MALE">pa-IN-Neural2-D (ਪੁਰਸ਼ / Male)</option>
+                </optgroup>
+                <optgroup label="WaveNet (ਸਾਫ਼ ਆਵਾਜ਼ - Clear WaveNet)">
+                  <option value="pa-IN-Wavenet-A" data-gender="FEMALE" selected>pa-IN-Wavenet-A (ਮਹਿਲਾ / Female - Default)</option>
+                  <option value="pa-IN-Wavenet-B" data-gender="MALE">pa-IN-Wavenet-B (ਪੁਰਸ਼ / Male)</option>
+                  <option value="pa-IN-Wavenet-C" data-gender="FEMALE">pa-IN-Wavenet-C (ਮਹਿਲਾ / Female)</option>
+                  <option value="pa-IN-Wavenet-D" data-gender="MALE">pa-IN-Wavenet-D (ਪੁਰਸ਼ / Male)</option>
+                </optgroup>
+                <optgroup label="Standard (ਕਿਫ਼ਾਇਤੀ - Cost-Efficient)">
+                  <option value="pa-IN-Standard-A" data-gender="FEMALE">pa-IN-Standard-A (ਮਹਿਲਾ / Female)</option>
+                  <option value="pa-IN-Standard-B" data-gender="MALE">pa-IN-Standard-B (ਪੁਰਸ਼ / Male)</option>
+                  <option value="pa-IN-Standard-C" data-gender="FEMALE">pa-IN-Standard-C (ਮਹਿਲਾ / Female)</option>
+                  <option value="pa-IN-Standard-D" data-gender="MALE">pa-IN-Standard-D (ਪੁਰਸ਼ / Male)</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <!-- Speaking Rate (Speed) -->
+            <div class="setting-control">
+              <div class="slider-label-row">
+                <label for="speakingRateSlider" class="form-label">ਬੋਲਣ ਦੀ ਗਤੀ (Speed / Rate)</label>
+                <span id="speakingRateVal" class="slider-value">1.00x</span>
+              </div>
+              <input type="range" id="speakingRateSlider" class="form-range" min="0.5" max="2.0" step="0.05" value="1.0">
+              <div class="range-ticks">
+                <span>0.5x (ਹੌਲੀ)</span>
+                <span>1.0x (ਆਮ)</span>
+                <span>2.0x (ਤੇਜ਼)</span>
+              </div>
+            </div>
+
+            <!-- Voice Pitch -->
+            <div class="setting-control">
+              <div class="slider-label-row">
+                <label for="pitchSlider" class="form-label">ਸੁਰ / ਪਿੱਚ (Pitch)</label>
+                <span id="pitchVal" class="slider-value">0.0 st</span>
+              </div>
+              <input type="range" id="pitchSlider" class="form-range" min="-10.0" max="10.0" step="0.5" value="0.0">
+              <div class="range-ticks">
+                <span>-10 (ਭਾਰੀ)</span>
+                <span>0 (ਆਮ)</span>
+                <span>+10 (ਪਤਲੀ)</span>
+              </div>
+            </div>
+
+            <!-- Chunking Configuration -->
+            <div class="setting-control">
+              <div class="slider-label-row">
+                <label for="chunkSizeInput" class="form-label">
+                  ਲੰਮੇ ਟੈਕਸਟ ਦੇ ਟੁਕੜੇ (Chunk Limit)
+                  <span class="helper-tag">Characters per Part</span>
+                </label>
+                <span id="chunkSizeVal" class="slider-value">1,500</span>
+              </div>
+              <input type="range" id="chunkSizeInput" class="form-range" min="300" max="4500" step="100" value="1500">
+              <div class="range-ticks">
+                <span>300 (ਛੋਟੇ)</span>
+                <span>1,500 (ਸਿਫਾਰਸ਼ੀ)</span>
+                <span>4,500 (ਵੱਡੇ)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Primary Action Button -->
+        <div class="action-footer">
+          <button id="synthesizeBtn" class="btn btn-primary btn-lg">
+            <span class="btn-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+            </span>
+            <span id="synthesizeBtnText">ਆਵਾਜ਼ ਬਣਾਓ (Convert to Speech)</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Panel: Audio Output & Parts -->
+      <section class="output-panel card">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <h2>ਆਡੀਓ ਨਤੀਜੇ (Audio Output)</h2>
+            <span id="outputSubtext" class="badge-sub">Ready to synthesize</span>
+          </div>
+          <div class="batch-actions" id="batchActionsBar" style="display: none;">
+            <button id="playAllBtn" class="btn btn-outline btn-xs" title="Play all parts in sequence">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span>Play All</span>
+            </button>
+            <button id="downloadMergedBtn" class="btn btn-success btn-xs" title="Combine and download single MP3 file">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download Combined MP3</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress/Status Banner -->
+        <div id="conversionProgressBar" class="progress-container" style="display: none;">
+          <div class="progress-label">
+            <span id="progressStatusText">Converting audio...</span>
+            <span id="progressPercentage">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Empty State Placeholder -->
+        <div id="emptyState" class="empty-state">
+          <div class="empty-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M10 8v8l6-4-6-4z"></path>
+            </svg>
+          </div>
+          <h3>ਕੋਈ ਆਡੀਓ ਨਹੀਂ ਬਣੀ (No Audio Generated Yet)</h3>
+          <p>ਪੰਜਾਬੀ ਟੈਕਸਟ ਦਰਜ ਕਰੋ ਅਤੇ "ਆਵਾਜ਼ ਬਣਾਓ" 'ਤੇ ਕਲਿੱਕ ਕਰੋ। ਲੰਮੇ ਟੈਕਸਟ ਆਪਣੇ ਆਪ Part 1, Part 2 ਵਿੱਚ ਵੰਡੇ ਜਾਣਗੇ।</p>
+          <button id="trySampleQuickBtn" class="btn btn-secondary btn-sm">Try Punjabi Sample</button>
+        </div>
+
+        <!-- Audio Parts List Container -->
+        <div id="audioPartsList" class="audio-parts-container" style="display: none;">
+          <!-- Dynamically populated with Part cards -->
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>ਬੋਲ Punjabi TTS • Powered directly by Google Cloud Text-to-Speech API • 100% Client-Side & Secure</p>
+    </footer>
+  </div>
+
+  <!-- API Key Configuration Modal -->
+  <div id="settingsModal" class="modal-backdrop" style="display: none;">
+    <div class="modal-content card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <h3>Google Cloud API Key Settings</h3>
+        </div>
+        <button id="closeModalBtn" class="btn-close" title="Close modal">×</button>
+      </div>
+
+      <div class="modal-body">
+        <p class="modal-desc">
+          Enter your <strong>Google Cloud Text-to-Speech API Key</strong>. Your key is stored solely in your browser's local storage and is never sent to any intermediary server.
+        </p>
+
+        <div class="form-group">
+          <label for="apiKeyInput" class="form-label">Google Cloud API Key</label>
+          <div class="input-with-action">
+            <input 
+              type="password" 
+              id="apiKeyInput" 
+              class="form-input" 
+              placeholder="AIzaSy..." 
+              autocomplete="off"
+            >
+            <button id="toggleKeyVisibilityBtn" class="btn btn-ghost btn-xs" type="button">Show</button>
+          </div>
+        </div>
+
+        <div class="key-test-feedback" id="keyTestFeedback" style="display: none;"></div>
+
+        <div class="help-box">
+          <h4>💡 How to get a Free Google Cloud TTS API Key:</h4>
+          <ol>
+            <li>Go to the <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a>.</li>
+            <li>Create or select a project, then navigate to <strong>APIs & Services &gt; Library</strong>.</li>
+            <li>Search for <strong>"Cloud Text-to-Speech API"</strong> and click <strong>Enable</strong>.</li>
+            <li>Go to <strong>APIs & Services &gt; Credentials</strong>, click <strong>Create Credentials &gt; API Key</strong>.</li>
+            <li>Copy your key and paste it above! (Google includes 1 Million to 4 Million characters <strong>FREE</strong> every month).</li>
+          </ol>
+        </div>
+
+        <!-- Troubleshooting & Common Issues Box -->
+        <div class="troubleshoot-box">
+          <div class="troubleshoot-header">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <h4>Might Face Issues? Quick Solutions:</h4>
+          </div>
+          <div class="troubleshoot-list">
+            <div class="troubleshoot-item">
+              <strong>1. Error: "Requests to this API are blocked"</strong>
+              <p>Make sure the <strong>Cloud Text-to-Speech API</strong> is explicitly enabled in your Google Cloud project. <a href="https://console.cloud.google.com/apis/library/texttospeech.googleapis.com" target="_blank" rel="noopener">Click here to enable it</a>.</p>
+            </div>
+            <div class="troubleshoot-item">
+              <strong>2. Error: "API restrictions blocking key"</strong>
+              <p>In <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a>, click your API Key name. Under <strong>API restrictions</strong>, select <em>"Don't restrict key"</em> (or check <em>"Cloud Text-to-Speech API"</em> in the allowed list).</p>
+            </div>
+            <div class="troubleshoot-item">
+              <strong>3. Error: "Application / Website restrictions"</strong>
+              <p>Under <strong>Application restrictions</strong> on your API key, choose <em>"None"</em> so direct browser requests are permitted.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="clearKeyBtn" class="btn btn-ghost">Remove Key</button>
+        <div class="modal-actions-right">
+          <button id="testApiKeyBtn" class="btn btn-secondary">Test Connection</button>
+          <button id="saveApiKeyBtn" class="btn btn-primary">Save Key</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
